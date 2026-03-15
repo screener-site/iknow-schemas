@@ -1,0 +1,49 @@
+{
+  "type": "record",
+  "namespace": "ai.iknow",
+  "name": "TicketEmbedding",
+  "doc": "Vector embedding of a canonical ticket, produced by the iknow embedding service. Each record captures the model identity, the embedding vector, and a content hash to support deduplication and cache lookups.",
+  "fields": [
+    {
+      "name": "ticket_id",
+      "type": "string",
+      "doc": "References TicketCanonical.id. Format: '{source}:{external_id}', e.g. 'zendesk:12345'."
+    },
+    {
+      "name": "org_id",
+      "type": "string",
+      "doc": "iknow organization identifier. Matches the org_id on the source TicketCanonical record."
+    },
+    {
+      "name": "model_id",
+      "type": "string",
+      "doc": "Identifier of the embedding model used. Example: 'nomic-embed-text-v1.5'."
+    },
+    {
+      "name": "model_version",
+      "type": "string",
+      "doc": "Version string of the embedding model. Used to detect when re-embedding is needed after model upgrades."
+    },
+    {
+      "name": "vector",
+      "type": {
+        "type": "array",
+        "items": "float"
+      },
+      "doc": "The embedding vector. Dimensionality depends on the model (e.g. 768 for nomic-embed-text-v1.5)."
+    },
+    {
+      "name": "embedded_at",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Wall-clock time when this embedding was produced (UTC, epoch milliseconds)."
+    },
+    {
+      "name": "text_hash",
+      "type": "string",
+      "doc": "SHA-256 hex digest of the text that was embedded. Used for deduplication and cache lookups — if the hash matches a stored record the embedding can be reused without re-inference."
+    }
+  ]
+}

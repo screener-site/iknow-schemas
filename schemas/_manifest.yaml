@@ -1,0 +1,14 @@
+# Schema subject compatibility overrides
+# Default compatibility for all subjects: BACKWARD_TRANSITIVE
+#
+# Valid values: NONE, BACKWARD, BACKWARD_TRANSITIVE, FORWARD, FORWARD_TRANSITIVE, FULL, FULL_TRANSITIVE
+#
+# Add an entry here only when a subject needs a non-default compatibility level.
+# The publish-schemas.sh script reads this file and sets compatibility via PUT /config/{subject}.
+
+overrides:
+  zendesk.raw-event-value:
+    compatibility: NONE           # raw envelope — evolves freely, no compat constraint
+
+  iknow.ticket.canonical-value:
+    compatibility: FULL_TRANSITIVE  # canonical — must be forward AND backward compat

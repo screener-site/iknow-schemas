@@ -1,0 +1,115 @@
+{
+  "type": "record",
+  "namespace": "ai.iknow",
+  "name": "TicketCanonical",
+  "doc": "Normalized, source-agnostic representation of a support ticket. Produced by the iknow normalization layer after consuming raw source events. Compatibility is FULL_TRANSITIVE — changes must be readable by both older and newer consumers.",
+  "fields": [
+    {
+      "name": "id",
+      "type": "string",
+      "doc": "Stable global identifier for this ticket. Format: '{source}:{external_id}', e.g. 'zendesk:12345'."
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "doc": "Source system that originated this ticket. Known values: 'zendesk', 'jira', 'github'."
+    },
+    {
+      "name": "org_id",
+      "type": "string",
+      "doc": "iknow organization identifier. Used as the first component of the Kafka partition key: '{org_id}:{external_id}'."
+    },
+    {
+      "name": "integration_id",
+      "type": "string",
+      "doc": "Identifies the specific source system connection within the org (for multi-tenant source installations)."
+    },
+    {
+      "name": "external_id",
+      "type": "string",
+      "doc": "The ticket's ID in the source system. Combined with org_id to form the Kafka partition key."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "doc": "Ticket subject or title, normalized to a plain string."
+    },
+    {
+      "name": "body",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Full ticket description or body text. Null if not provided by the source."
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "doc": "Normalized ticket status. Known values: 'open', 'pending', 'solved', 'closed'. Source-specific statuses are mapped to these values."
+    },
+    {
+      "name": "priority",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Normalized priority. Known values: 'low', 'normal', 'high', 'urgent'. Null if the source does not provide priority."
+    },
+    {
+      "name": "tags",
+      "type": {
+        "type": "array",
+        "items": "string"
+      },
+      "default": [],
+      "doc": "List of tags or labels attached to the ticket."
+    },
+    {
+      "name": "assignee_id",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "ID of the assigned agent or user in the source system. Null if unassigned."
+    },
+    {
+      "name": "requester_id",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "ID of the user who opened the ticket in the source system."
+    },
+    {
+      "name": "group_id",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "ID of the team or group in the source system responsible for this ticket."
+    },
+    {
+      "name": "created_at",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Ticket creation time as reported by the source system (UTC, epoch milliseconds)."
+    },
+    {
+      "name": "updated_at",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Most recent update time as reported by the source system (UTC, epoch milliseconds)."
+    },
+    {
+      "name": "ingested_at",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Wall-clock time when the iknow normalization layer produced this record (UTC, epoch milliseconds)."
+    },
+    {
+      "name": "source_metadata",
+      "type": {
+        "type": "map",
+        "values": "string"
+      },
+      "default": {},
+      "doc": "Catch-all map for source-specific fields that do not map to a canonical field. Values are serialized as strings."
+    }
+  ]
+}

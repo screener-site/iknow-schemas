@@ -1,0 +1,59 @@
+{
+  "type": "record",
+  "namespace": "ai.iknow.zendesk",
+  "name": "RawEvent",
+  "doc": "Raw Zendesk webhook envelope. Stored as-is at ingestion time before any normalization. Compatibility is NONE — this schema evolves freely alongside the Zendesk webhook API.",
+  "fields": [
+    {
+      "name": "event_id",
+      "type": "string",
+      "doc": "UUID assigned at receipt by the iknow ingestion layer. Used for dedup and tracing."
+    },
+    {
+      "name": "received_at",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Wall-clock time (UTC, epoch milliseconds) when the event was received by the ingestion service."
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "default": "zendesk",
+      "doc": "Source system identifier. Always 'zendesk' for this schema."
+    },
+    {
+      "name": "org_id",
+      "type": "string",
+      "doc": "iknow organization identifier. Used as the first component of the Kafka partition key: '{org_id}:{external_id}'."
+    },
+    {
+      "name": "integration_id",
+      "type": "string",
+      "doc": "Identifies which Zendesk connection produced this event. Supports multi-tenant setups where one org has multiple Zendesk instances."
+    },
+    {
+      "name": "event_type",
+      "type": "string",
+      "doc": "Zendesk event type string, e.g. 'ticket.created', 'ticket.updated', 'ticket.deleted'."
+    },
+    {
+      "name": "payload",
+      "type": "string",
+      "doc": "Raw JSON body from Zendesk, stored as a string. Keeping it opaque preserves the full source payload without schema drift concerns."
+    },
+    {
+      "name": "webhook_id",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Zendesk webhook ID, if present in the request headers. Used for deduplication across retries."
+    },
+    {
+      "name": "schema_version",
+      "type": "string",
+      "default": "1.0",
+      "doc": "Operational schema version tag for this record. Incremented when the envelope structure changes in a breaking way."
+    }
+  ]
+}
